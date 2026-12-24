@@ -84,3 +84,35 @@ jobs:
         with:
           name: harmony-source
           path: harmony/**
+
+  release:
+    name: 发布安装包到 Releases
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [desktop, android, harmony-source]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: 整理产物
+        run: |
+          mkdir -p release
+          find artifacts -type f \( -name "*.exe" -o -name "*.dmg" -o -name "*.AppImage" -o -name "*.apk" \) -exec cp {} release/ \;
+          cd artifacts && zip -qr ../release/鸿蒙工程源码.zip harmony-source && cd ..
+          ls -lh release
+
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: release/*
+          generate_release_notes: true
+          body: |
+            Loom 工作台 ${{ github.ref_name }}
+
+            - Windows：`安装包.exe`（双击安装）/ `便携版.exe`（免安装）
+            - macOS：`.dmg`（Intel 与 Apple Silicon 各一份，未签名，首次打开请右键 →「打开」）
+            - Linux：`.AppImage`
+            - 安卓：`app-debug.apk`（debug 签名，可直接安装）
+            - 鸿蒙：`鸿蒙工程源码.zip`，用 DevEco Studio 打开后签名构建 `.hap`
