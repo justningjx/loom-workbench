@@ -10,3 +10,6 @@ android/app/build/
 android/local.properties
 .DS_Store
 
+
+# 供整仓迁移用的 git 包
+loom-workbench.bundle
