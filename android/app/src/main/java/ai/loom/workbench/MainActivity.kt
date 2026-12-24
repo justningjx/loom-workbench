@@ -62,8 +62,9 @@ class MainActivity : Activity() {
             }
             webChromeClient = object : WebChromeClient() {
                 override fun onProgressChanged(view: WebView?, newProgress: Int) {
-                    progress.progress = newProgress
-                    progress.visibility = if (newProgress >= 100) View.GONE else View.VISIBLE
+                    val bar = this@MainActivity.progress
+                    bar.progress = newProgress
+                    bar.visibility = if (newProgress >= 100) View.GONE else View.VISIBLE
                 }
 
                 override fun onShowFileChooser(

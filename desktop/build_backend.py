@@ -7,6 +7,13 @@ import subprocess
 import sys
 from pathlib import Path
 
+# Windows 控制台默认不是 UTF-8，日志里出现中文会直接抛 UnicodeEncodeError
+for _stream in (sys.stdout, sys.stderr):
+    try:
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+    except Exception:
+        pass
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 OUT = HERE / "backend-dist"
@@ -42,14 +49,14 @@ def main() -> int:
         "--hidden-import", "uvicorn.lifespan.on",
         str(HERE / "backend_entry.py"),
     ]
-    print("运行:", " ".join(args))
+    print("[pyinstaller] " + " ".join(args))
     subprocess.run(args, check=True, cwd=ROOT)
     exe = OUT / ("loom-backend.exe" if os.name == "nt" else "loom-backend")
     if exe.exists():
         exe.chmod(0o755)
-        print(f"✔ 后端可执行文件：{exe}  ({exe.stat().st_size / 1048576:.1f} MB)")
+        print(f"[ok] backend binary: {exe}  ({exe.stat().st_size / 1048576:.1f} MB)")
         return 0
-    print("✘ 未生成可执行文件")
+    print("[fail] binary not produced")
     return 1
 
 

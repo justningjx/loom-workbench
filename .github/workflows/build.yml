@@ -16,6 +16,8 @@ jobs:
         os: [windows-latest, macos-latest, ubuntu-latest]
     env:
       CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      PYTHONUTF8: "1"
+      PYTHONIOENCODING: "utf-8"
     steps:
       - uses: actions/checkout@v4
 
