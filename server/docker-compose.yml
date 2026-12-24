@@ -1,0 +1,14 @@
+services:
+  loom:
+    build:
+      context: ..
+      dockerfile: server/Dockerfile
+    image: loom-workbench:1.0.0
+    container_name: loom
+    restart: unless-stopped
+    ports:
+      - "8123:8123"
+    volumes:
+      - ../data:/data
+    environment:
+      PORT: "8123"

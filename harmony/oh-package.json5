@@ -1,0 +1,7 @@
+{
+  "modelVersion": "5.0.0",
+  "name": "loom-workbench",
+  "version": "1.0.0",
+  "description": "Loom 工作台的鸿蒙客户端",
+  "dependencies": {}
+}

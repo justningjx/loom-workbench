@@ -1,0 +1,12 @@
+__pycache__/
+*.pyc
+data/
+desktop/node_modules/
+desktop/backend-dist/
+desktop/dist/
+desktop/build-tmp/
+android/.gradle/
+android/app/build/
+android/local.properties
+.DS_Store
+

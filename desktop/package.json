@@ -1,0 +1,74 @@
+{
+  "name": "loom-workbench",
+  "productName": "Loom 工作台",
+  "version": "1.0.0",
+  "description": "把对话、多角色团队、知识库与工具收进一张工作台的智能体应用",
+  "main": "main.js",
+  "author": "justningjx",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "build:backend": "python build_backend.py",
+    "dist": "electron-builder --publish never",
+    "dist:mac": "electron-builder --mac --publish never",
+    "dist:win": "electron-builder --win --publish never",
+    "dist:linux": "electron-builder --linux --publish never"
+  },
+  "devDependencies": {
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "ai.loom.workbench",
+    "productName": "Loom 工作台",
+    "copyright": "Copyright © 2026 Loom",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "backend-dist",
+        "to": "backend"
+      }
+    ],
+    "win": {
+      "target": [
+        { "target": "nsis", "arch": ["x64"] },
+        { "target": "portable", "arch": ["x64"] }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Loom 工作台",
+      "artifactName": "Loom-工作台-${version}-安装包.${ext}"
+    },
+    "portable": {
+      "artifactName": "Loom-工作台-${version}-便携版.${ext}"
+    },
+    "mac": {
+      "target": [
+        { "target": "dmg", "arch": ["arm64", "x64"] }
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.productivity",
+      "artifactName": "Loom-工作台-${version}-${arch}.${ext}"
+    },
+    "linux": {
+      "target": ["AppImage"],
+      "icon": "build/icon.png",
+      "category": "Office",
+      "artifactName": "Loom-工作台-${version}.${ext}"
+    }
+  }
+}

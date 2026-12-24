@@ -1,0 +1,7 @@
+{
+  "string": [
+    { "name": "module_desc", "value": "Loom 工作台" },
+    { "name": "EntryAbility_desc", "value": "把对话、团队、知识库收进一张工作台" },
+    { "name": "EntryAbility_label", "value": "Loom 工作台" }
+  ]
+}
