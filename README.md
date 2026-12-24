@@ -9,8 +9,22 @@
 
 ---
 
-> **代码在哪？** 本目录就是一个完整的 git 仓库（已含一次提交）。
-> 推到你的 GitHub 只需三条命令，见 [推送到GitHub.md](推送到GitHub.md)。
+## 下载安装包（不用编译）
+
+👉 **[Releases · v1.0.0](https://github.com/justningjx/loom-workbench/releases/tag/v1.0.0)**
+
+| 文件 | 平台 | 说明 |
+| --- | --- | --- |
+| `Loom-Workbench-1.0.0-Setup-x64.exe` | Windows 10/11 x64 | 双击安装 |
+| `Loom-Workbench-1.0.0-Portable-x64.exe` | Windows 10/11 x64 | 免安装便携版 |
+| `Loom-Workbench-1.0.0-mac-arm64.dmg` | macOS（M 系列） | 未签名：右键 →「打开」 |
+| `Loom-Workbench-1.0.0-mac-x64.dmg` | macOS（Intel） | 同上 |
+| `Loom-Workbench-1.0.0-linux-x86_64.AppImage` | Linux x86_64 | `chmod +x` 后运行 |
+| `Loom-Workbench-1.0.0-android-debug.apk` | 安卓 7.0+ | 直接安装（debug 签名） |
+| `loom-harmony-source.zip` | 鸿蒙 | DevEco Studio 打开 → 签名构建 `.hap`（见 `harmony/README.md`） |
+
+桌面端安装包 100 MB 左右是正常的：里面打包了 Python 运行时 + FastAPI + 检索/工具引擎，装完不用再装环境。
+手机端是客户端形态，先在电脑或服务器跑起后端（`./run.sh`），再在 App 里填地址，例如 `http://192.168.1.10:8123`。
 
 ## 一、它融合了哪些开源项目的长处
 
