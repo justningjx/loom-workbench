@@ -1,8 +1,8 @@
 name: 构建安装包
 
 on:
+  # 只在打 tag 或手动触发时构建安装包，避免日常 push 占用 macOS runner 队列
   push:
-    branches: [main]
     tags: ["v*"]
   workflow_dispatch:
 
@@ -93,7 +93,8 @@ jobs:
 
   release:
     name: 发布安装包到 Releases
-    if: startsWith(github.ref, 'refs/tags/v')
+    # 即使某个平台排队失败，也用已构建好的产物先发版
+    if: always() && startsWith(github.ref, 'refs/tags/v')
     needs: [desktop, android, harmony-source]
     runs-on: ubuntu-latest
     permissions:
