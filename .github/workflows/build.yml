@@ -6,6 +6,10 @@ on:
     tags: ["v*"]
   workflow_dispatch:
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   desktop:
     name: 桌面端 · ${{ matrix.os }}
@@ -95,26 +99,47 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+
       - uses: actions/download-artifact@v4
         with:
           path: artifacts
 
-      - name: 整理产物
+      # GitHub 的 Release 资产会把中文文件名吞成「.」，所以统一改成 ASCII 再上传
+      - name: 整理产物并改为 ASCII 文件名
         run: |
-          mkdir -p release
-          find artifacts -type f \( -name "*.exe" -o -name "*.dmg" -o -name "*.AppImage" -o -name "*.apk" \) -exec cp {} release/ \;
-          cd artifacts && zip -qr ../release/鸿蒙工程源码.zip harmony-source && cd ..
+          python3 - <<'PY'
+          import glob, shutil, pathlib
+          pathlib.Path("release").mkdir(exist_ok=True)
+          mapping = [
+              ("Loom-Workbench-" + "1.0.0-Setup-x64.exe", "**/*安装包*.exe"),
+              ("Loom-Workbench-" + "1.0.0-Portable-x64.exe", "**/*便携版*.exe"),
+              ("Loom-Workbench-" + "1.0.0-mac-arm64.dmg", "**/*arm64.dmg"),
+              ("Loom-Workbench-" + "1.0.0-mac-x64.dmg", "**/*x64.dmg"),
+              ("Loom-Workbench-" + "1.0.0-linux-x86_64.AppImage", "**/*.AppImage"),
+              ("Loom-Workbench-" + "1.0.0-android-debug.apk", "**/*.apk"),
+          ]
+          for dst, pattern in mapping:
+              hits = glob.glob("artifacts/" + pattern, recursive=True)
+              if hits:
+                  shutil.copy(hits[0], "release/" + dst)
+                  print("ok  ", dst, "<-", hits[0])
+              else:
+                  print("miss", pattern)
+          PY
+          cd artifacts/harmony-source && zip -qr ../../release/loom-harmony-source.zip . && cd ../..
           ls -lh release
 
-      - uses: softprops/action-gh-release@v2
-        with:
-          files: release/*
-          generate_release_notes: true
-          body: |
-            Loom 工作台 ${{ github.ref_name }}
-
-            - Windows：`安装包.exe`（双击安装）/ `便携版.exe`（免安装）
-            - macOS：`.dmg`（Intel 与 Apple Silicon 各一份，未签名，首次打开请右键 →「打开」）
-            - Linux：`.AppImage`
-            - 安卓：`app-debug.apk`（debug 签名，可直接安装）
-            - 鸿蒙：`鸿蒙工程源码.zip`，用 DevEco Studio 打开后签名构建 `.hap`
+      - name: 创建或更新 Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "更新已有 Release"
+            gh release upload "$GITHUB_REF_NAME" release/* --clobber --repo "$GITHUB_REPOSITORY"
+          else
+            echo "创建新 Release"
+            gh release create "$GITHUB_REF_NAME" release/*               --repo "$GITHUB_REPOSITORY"               --title "Loom 工作台 $GITHUB_REF_NAME"               --notes-file .github/release-notes.md
+          fi
+          gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --json assets \
+            -q '.assets[] | "\(.name)\t\(.size)"'
